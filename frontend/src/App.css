@@ -44,6 +44,8 @@ form label {
   font-weight: 600;
   margin-bottom: 12px;
   flex: 1;
+  /* Lets the fields shrink so they never stick out of the card */
+  min-width: 0;
 }
 
 form input {
@@ -52,6 +54,13 @@ form input {
   font-size: 1rem;
   border: 1px solid #d1d5db;
   border-radius: 8px;
+  width: 100%;
+  font-family: inherit;
+}
+
+form input:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
 }
 
 .row {
@@ -73,6 +82,12 @@ button {
 
 button:hover {
   background: #1d4ed8;
+}
+
+.success {
+  color: #15803d;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .error {
@@ -161,4 +176,24 @@ button:hover {
   font-size: 0.85rem;
   color: #6b7280;
   white-space: nowrap;
+}
+
+/* Phones: stack the number fields and keep buttons easy to tap */
+@media (max-width: 520px) {
+  .container {
+    padding: 16px 12px;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .weekly-row {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .weekly-count {
+    grid-column: 2;
+  }
 }

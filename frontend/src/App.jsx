@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { formatWorkout, validateWorkoutForm } from './utils'
+import { formatWorkout, todayLocal, validateWorkoutForm } from './utils'
 import WeeklyOverview from './WeeklyOverview'
 
 // The backend URL is set at build time. Locally it falls back to port 5000.
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
-const today = () => new Date().toISOString().slice(0, 10)
-const emptyForm = { exercise: '', sets: '', reps: '', weight: '', date: today() }
+const emptyForm = () => ({ exercise: '', sets: '', reps: '', weight: '', date: todayLocal() })
 
 function App() {
   const [workouts, setWorkouts] = useState([])
@@ -14,6 +13,7 @@ function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [weekly, setWeekly] = useState([])
+  const [message, setMessage] = useState('')
 
   // Load all workouts when the page opens
   useEffect(() => {
@@ -46,6 +46,7 @@ function App() {
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
+    setMessage('')
   }
 
   async function handleSubmit(e) {
@@ -67,8 +68,9 @@ function App() {
         setError(data.error || 'Could not save workout.')
         return
       }
-      setForm({ ...emptyForm, date: form.date })
+      setForm({ ...emptyForm(), date: form.date })
       setError('')
+      setMessage(`Saved ${data.exercise}!`)
       loadWorkouts()
     } catch {
       setError('Could not save workout. Is the backend running?')
@@ -120,6 +122,7 @@ function App() {
             <input name="date" type="date" value={form.date} onChange={handleChange} />
           </label>
           {error && <p className="error">{error}</p>}
+          {message && <p className="success">{message}</p>}
           <button type="submit">Save workout</button>
         </form>
       </section>

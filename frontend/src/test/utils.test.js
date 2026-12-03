@@ -1,6 +1,6 @@
 // Tests for the helper functions in utils.js
 import { describe, it, expect } from 'vitest'
-import { formatWorkout, validateWorkoutForm, weekLabel } from '../utils'
+import { formatWorkout, todayLocal, validateWorkoutForm, weekLabel } from '../utils'
 
 const validForm = { exercise: 'Squat', sets: '3', reps: '8', weight: '60', date: '2026-12-03' }
 
@@ -47,5 +47,16 @@ describe('weekLabel', () => {
 
   it('labels older weeks with a number', () => {
     expect(weekLabel(0, 4)).toBe('3 weeks ago')
+  })
+})
+
+describe('todayLocal', () => {
+  it('uses the local date and not UTC', () => {
+    // 9 PM on Dec 3 in local time should still be Dec 3
+    expect(todayLocal(new Date(2026, 11, 3, 21, 0))).toBe('2026-12-03')
+  })
+
+  it('adds leading zeros', () => {
+    expect(todayLocal(new Date(2026, 0, 5, 9, 0))).toBe('2026-01-05')
   })
 })

@@ -24,3 +24,12 @@ export function weekLabel(index, total) {
   if (weeksAgo === 1) return 'Last week'
   return `${weeksAgo} weeks ago`
 }
+
+// Today's date as 'YYYY-MM-DD' in the user's own time zone.
+// toISOString() uses UTC, which gave tomorrow's date in the evening in Chicago.
+export function todayLocal(now = new Date()) {
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
