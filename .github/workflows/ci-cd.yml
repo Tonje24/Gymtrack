@@ -1,0 +1,128 @@
+name: GymTrack CI/CD
+
+# Runs the tests on every push and pull request to main.
+# Deploys to Google Cloud Run only when the tests pass on a push to main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-backend:
+    name: Test backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run backend tests
+        run: npm test
+
+  test-frontend:
+    name: Test and build frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Check that the app builds
+        run: npm run build
+
+  deploy:
+    name: Deploy to Google Cloud Run
+    needs: [test-backend, test-frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      REGION: ${{ secrets.GCP_REGION }}
+      BACKEND_IMAGE: gcr.io/${{ secrets.GCP_PROJECT_ID }}/gymtrack-backend:${{ github.sha }}
+      FRONTEND_IMAGE: gcr.io/${{ secrets.GCP_PROJECT_ID }}/gymtrack-frontend:${{ github.sha }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Configure Docker for Google Cloud
+        run: gcloud auth configure-docker --quiet
+
+      - name: Build and push backend image
+        run: |
+          docker build -t "$BACKEND_IMAGE" ./backend
+          docker push "$BACKEND_IMAGE"
+
+      - name: Deploy backend to Cloud Run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          # Connect the backend to the cloud database if the secret is set
+          DB_ARGS=()
+          if [ -n "$DATABASE_URL" ]; then
+            DB_ARGS=(--set-env-vars "DATABASE_URL=$DATABASE_URL")
+          fi
+          gcloud run deploy gymtrack-backend \
+            --image "$BACKEND_IMAGE" \
+            --region "$REGION" \
+            --platform managed \
+            --allow-unauthenticated \
+            --port 5000 \
+            "${DB_ARGS[@]}"
+
+      - name: Get the backend URL
+        run: |
+          BACKEND_URL=$(gcloud run services describe gymtrack-backend --region "$REGION" --format='value(status.url)')
+          echo "BACKEND_URL=$BACKEND_URL" >> "$GITHUB_ENV"
+
+      - name: Build and push frontend image
+        run: |
+          docker build --build-arg VITE_API_URL="$BACKEND_URL" -t "$FRONTEND_IMAGE" ./frontend
+          docker push "$FRONTEND_IMAGE"
+
+      - name: Deploy frontend to Cloud Run
+        run: |
+          gcloud run deploy gymtrack-frontend \
+            --image "$FRONTEND_IMAGE" \
+            --region "$REGION" \
+            --platform managed \
+            --allow-unauthenticated \
+            --port 80
+
+      - name: Show deployed URLs
+        run: |
+          echo "Backend:  $BACKEND_URL"
+          echo "Frontend: $(gcloud run services describe gymtrack-frontend --region "$REGION" --format='value(status.url)')"
