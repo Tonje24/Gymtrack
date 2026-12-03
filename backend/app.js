@@ -3,6 +3,7 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
+const { weeklyOverview } = require('./stats');
 
 const app = express();
 app.use(cors());
@@ -61,6 +62,17 @@ app.post('/api/workouts', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Could not save workout' });
+  }
+});
+
+// Weekly overview: training days and exercises for the last 4 weeks
+app.get('/api/stats/weekly', async (req, res) => {
+  try {
+    const workouts = await db.getAll();
+    res.json(weeklyOverview(workouts, 4));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load the weekly overview' });
   }
 });
 

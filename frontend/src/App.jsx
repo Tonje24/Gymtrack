@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatWorkout, validateWorkoutForm } from './utils'
+import WeeklyOverview from './WeeklyOverview'
 
 // The backend URL is set at build time. Locally it falls back to port 5000.
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -12,6 +13,7 @@ function App() {
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [weekly, setWeekly] = useState([])
 
   // Load all workouts when the page opens
   useEffect(() => {
@@ -24,10 +26,21 @@ function App() {
       if (!res.ok) throw new Error()
       setWorkouts(await res.json())
       setError('')
+      loadWeekly()
     } catch {
       setError('Could not load workouts. Is the backend running?')
     } finally {
       setLoading(false)
+    }
+  }
+
+  // The weekly overview is extra, so the page still works if it fails to load
+  async function loadWeekly() {
+    try {
+      const res = await fetch(`${API_URL}/api/stats/weekly`)
+      if (res.ok) setWeekly(await res.json())
+    } catch {
+      setWeekly([])
     }
   }
 
@@ -68,6 +81,7 @@ function App() {
       const res = await fetch(`${API_URL}/api/workouts/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
       setWorkouts(workouts.filter((w) => w.id !== id))
+      loadWeekly()
     } catch {
       setError('Could not delete workout.')
     }
@@ -109,6 +123,8 @@ function App() {
           <button type="submit">Save workout</button>
         </form>
       </section>
+
+      <WeeklyOverview weeks={weekly} />
 
       <section className="card">
         <h2>My workouts ({workouts.length})</h2>
