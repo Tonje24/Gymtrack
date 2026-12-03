@@ -1,0 +1,18 @@
+// Small helper functions used by the GymTrack frontend.
+// They are kept in their own file so they are easy to test.
+
+// Returns an error message if a field is missing, or an empty string if the form is OK
+export function validateWorkoutForm(form) {
+  if (!form.exercise || form.exercise.trim() === '') return 'Please fill in all fields.'
+  if (form.sets === '' || form.reps === '' || form.weight === '' || !form.date) {
+    return 'Please fill in all fields.'
+  }
+  if (Number(form.sets) < 1 || Number(form.reps) < 1) return 'Sets and reps must be at least 1.'
+  if (Number(form.weight) < 0) return 'Weight cannot be negative.'
+  return ''
+}
+
+// Formats a workout as "3 x 8 @ 60 kg"
+export function formatWorkout(workout) {
+  return `${workout.sets} x ${workout.reps} @ ${workout.weight} kg`
+}

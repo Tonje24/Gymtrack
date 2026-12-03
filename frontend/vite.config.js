@@ -6,5 +6,9 @@ export default defineConfig({
   server: {
     port: 3000,
     host: true
+  },
+  // Settings for the Vitest test runner
+  test: {
+    environment: 'jsdom'
   }
 })
