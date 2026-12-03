@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatWorkout, validateWorkoutForm } from './utils'
 
 // The backend URL is set at build time. Locally it falls back to port 5000.
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -37,8 +38,9 @@ function App() {
   async function handleSubmit(e) {
     e.preventDefault()
     // Simple check before sending to the API
-    if (!form.exercise.trim() || !form.sets || !form.reps || form.weight === '' || !form.date) {
-      setError('Please fill in all fields.')
+    const formError = validateWorkoutForm(form)
+    if (formError) {
+      setError(formError)
       return
     }
     try {
@@ -119,7 +121,7 @@ function App() {
             <li key={w.id} className="workout">
               <div>
                 <strong>{w.exercise}</strong>
-                <span>{w.sets} x {w.reps} @ {w.weight} kg</span>
+                <span>{formatWorkout(w)}</span>
                 <small>{w.date}</small>
               </div>
               <button className="delete" onClick={() => handleDelete(w.id)} aria-label={`Delete ${w.exercise}`}>

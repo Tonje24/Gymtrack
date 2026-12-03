@@ -1,0 +1,37 @@
+// Tests for the helper functions in utils.js
+import { describe, it, expect } from 'vitest'
+import { formatWorkout, validateWorkoutForm } from '../utils'
+
+const validForm = { exercise: 'Squat', sets: '3', reps: '8', weight: '60', date: '2026-12-03' }
+
+describe('validateWorkoutForm', () => {
+  it('accepts a complete workout', () => {
+    expect(validateWorkoutForm(validForm)).toBe('')
+  })
+
+  it('rejects a missing exercise', () => {
+    expect(validateWorkoutForm({ ...validForm, exercise: '  ' })).toBe('Please fill in all fields.')
+  })
+
+  it('rejects an empty weight', () => {
+    expect(validateWorkoutForm({ ...validForm, weight: '' })).toBe('Please fill in all fields.')
+  })
+
+  it('accepts a weight of 0 for bodyweight exercises', () => {
+    expect(validateWorkoutForm({ ...validForm, weight: '0' })).toBe('')
+  })
+
+  it('rejects 0 sets', () => {
+    expect(validateWorkoutForm({ ...validForm, sets: '0' })).toBe('Sets and reps must be at least 1.')
+  })
+
+  it('rejects a negative weight', () => {
+    expect(validateWorkoutForm({ ...validForm, weight: '-5' })).toBe('Weight cannot be negative.')
+  })
+})
+
+describe('formatWorkout', () => {
+  it('formats sets, reps and weight', () => {
+    expect(formatWorkout({ sets: 3, reps: 8, weight: 60 })).toBe('3 x 8 @ 60 kg')
+  })
+})
