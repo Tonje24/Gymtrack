@@ -47,6 +47,28 @@ describe('App', () => {
     expect(await screen.findByText('Please fill in all fields.')).toBeTruthy()
   })
 
+  it('saves a workout and shows a success message', async () => {
+    const saved = { id: 2, exercise: 'Squat', sets: 3, reps: 8, weight: 60, date: '2026-12-03' }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url, options) =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve(options && options.method === 'POST' ? saved : url.includes('/api/workouts') ? [] : [])
+        })
+      )
+    )
+    render(<App />)
+    await screen.findByText('No workouts yet. Add your first one above!')
+    fireEvent.change(screen.getByLabelText('Exercise'), { target: { value: 'Squat' } })
+    fireEvent.change(screen.getByLabelText('Sets'), { target: { value: '3' } })
+    fireEvent.change(screen.getByLabelText('Reps'), { target: { value: '8' } })
+    fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '60' } })
+    fireEvent.click(screen.getByText('Save workout'))
+    expect(await screen.findByText('Saved Squat!')).toBeTruthy()
+  })
+
   it('shows an error when the backend is down', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('Network error'))))
     render(<App />)
