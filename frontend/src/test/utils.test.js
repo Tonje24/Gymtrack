@@ -1,6 +1,6 @@
 // Tests for the helper functions in utils.js
 import { describe, it, expect } from 'vitest'
-import { formatWorkout, validateWorkoutForm } from '../utils'
+import { formatWorkout, validateWorkoutForm, weekLabel } from '../utils'
 
 const validForm = { exercise: 'Squat', sets: '3', reps: '8', weight: '60', date: '2026-12-03' }
 
@@ -33,5 +33,19 @@ describe('validateWorkoutForm', () => {
 describe('formatWorkout', () => {
   it('formats sets, reps and weight', () => {
     expect(formatWorkout({ sets: 3, reps: 8, weight: 60 })).toBe('3 x 8 @ 60 kg')
+  })
+})
+
+describe('weekLabel', () => {
+  it('labels the last week as this week', () => {
+    expect(weekLabel(3, 4)).toBe('This week')
+  })
+
+  it('labels the week before as last week', () => {
+    expect(weekLabel(2, 4)).toBe('Last week')
+  })
+
+  it('labels older weeks with a number', () => {
+    expect(weekLabel(0, 4)).toBe('3 weeks ago')
   })
 })

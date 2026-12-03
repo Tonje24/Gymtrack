@@ -16,3 +16,11 @@ export function validateWorkoutForm(form) {
 export function formatWorkout(workout) {
   return `${workout.sets} x ${workout.reps} @ ${workout.weight} kg`
 }
+
+// Label for a week in the weekly overview, where the last week is the current one
+export function weekLabel(index, total) {
+  const weeksAgo = total - 1 - index
+  if (weeksAgo === 0) return 'This week'
+  if (weeksAgo === 1) return 'Last week'
+  return `${weeksAgo} weeks ago`
+}
